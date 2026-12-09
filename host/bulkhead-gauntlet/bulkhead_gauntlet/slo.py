@@ -7,7 +7,7 @@ def percentile(sorted_vals, q):
     """Nearest-rank percentile of an ascending list; q in [0, 100]."""
     if not sorted_vals:
         return None
-    k = max(1, math.ceil(q / 100.0 * len(sorted_vals)))
+    k = max(1, math.ceil(round(q * len(sorted_vals) / 100.0, 9)))  # round: 99.9/100*1000 is 999.0000000000001
     return sorted_vals[k - 1]
 
 

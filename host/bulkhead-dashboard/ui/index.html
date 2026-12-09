@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bulkhead dashboard</title>
+<style>
+:root{--bg:#0d1117;--panel:#151b23;--line:#27303b;--fg:#e6edf3;--mut:#8b98a8;--ok:#3fb97a;--warn:#e3a33b;--bad:#f0585b;--acc:#58a6ff;--grey:#59636f;--car:#58a6ff}
+@media (prefers-color-scheme:light){:root{--bg:#f3f5f8;--panel:#fff;--line:#d9dee5;--fg:#16191d;--mut:#5a6572;--ok:#12803f;--warn:#9a6200;--bad:#b3191d;--acc:#1f4fd8;--grey:#8a949f;--car:#1f4fd8}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:18px;margin:0;letter-spacing:.02em}h1 span{color:var(--mut);font-weight:400;font-size:13px;margin-left:8px}
+#banner{flex:1 1 100%;padding:6px 12px;border-radius:6px;font-weight:700;font-size:13px;border:1px solid var(--line)}
+#banner.bad{background:#f0585b22;color:var(--bad);border-color:var(--bad)}#banner.ok{background:#3fb97a1f;color:var(--ok);border-color:var(--ok)}#banner.wait{color:var(--mut)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--fg);padding:6px 14px;cursor:pointer;font:inherit}
+.seg button.on{background:var(--acc);color:#fff;font-weight:600}
+button.act{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
+button.act:hover:not(:disabled){border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+main{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;padding:12px 16px 40px;max-width:1500px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 6px;font-weight:600}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
+@media (max-width:980px){.c8,.c7,.c6,.c5,.c4{grid-column:span 12}}
+canvas,svg{width:100%;display:block}
+.row{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}.mut{color:var(--mut)}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.big{font-size:22px;font-weight:700}.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--line)}
+.p-running{color:var(--acc);border-color:var(--acc)}.p-stopped{color:var(--ok);border-color:var(--ok)}.p-crashed{color:var(--bad);border-color:var(--bad)}
+#faults{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+#faults button{text-align:left;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;font:inherit}
+#faults button:hover:not(:disabled){border-color:var(--bad)}#faults b{display:block;font-size:13px}#faults small{color:var(--mut)}
+.tag{font-size:10px;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;color:var(--mut)}
+#log{height:300px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace}
+#log div{padding:1px 4px;border-radius:3px}#log div.hl{background:#58a6ff33}.crit{color:var(--bad)}.warn{color:var(--warn)}.info{color:var(--fg)}
+.eid{color:var(--acc);cursor:pointer}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}th{color:var(--mut);font-weight:600;font-size:12px}
+.chip{display:inline-block;padding:0 8px;border-radius:99px;font-size:11px;font-weight:700;text-transform:uppercase;cursor:pointer}
+.contained{background:#3fb97a30;color:var(--ok)}.degraded{background:#e3a33b30;color:var(--warn)}.failed{background:#f0585b30;color:var(--bad)}.na{background:#59636f30;color:var(--mut)}
+#pm li{margin:4px 0}.cite{font:11px ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--acc);cursor:pointer}
+.bar{height:10px;background:var(--bg);border:1px solid var(--line);border-radius:5px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--acc)}
+footer{padding:0 16px 30px;color:var(--mut);font-size:12px;max-width:1500px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bulkhead <span>live fault-containment gauntlet</span></h1>
+  <div class="seg" id="modeSeg" role="group" aria-label="architecture"><button data-m="bulkhead">Bulkhead</button><button data-m="monolith">Monolith</button></div>
+  <span id="modeMsg" class="mut"></span>
+  <button class="act" id="btnRun">Run clean approach</button>
+  <label class="mut">seed <input id="seed" type="number" value="1" min="0" style="width:64px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:3px 6px"></label>
+  <span id="conn" class="mut mono"></span>
+  <div id="banner" class="wait">connecting to guest ...</div>
+</header>
+<main>
+  <section class="card c8"><h2>Road</h2>
+    <canvas id="road" height="150" aria-label="car approaching a stationary obstacle"></canvas>
+    <div class="row" style="margin-top:6px">
+      <span id="phase" class="pill">idle</span>
+      <span>t <b id="tS" class="mono">&mdash;</b> s</span><span>speed <b id="vV" class="mono">&mdash;</b> m/s</span><span>gap <b id="gG" class="mono">&mdash;</b> m</span>
+      <span>brake <b id="bB" class="mono">&mdash;</b> <span class="mut" id="bSrc"></span></span>
+      <span>dead-man <b id="dm" class="mono">&mdash;</b></span>
+    </div>
+  </section>
+  <section class="card c4"><h2>AI advisor (anytime NN)</h2>
+    <div class="row"><span>state <b id="aiState" class="mono">&mdash;</b></span><span>stage <b id="aiStage" class="mono">&mdash;</b>/3</span><span>risk <b id="aiRisk" class="mono">&mdash;</b></span><span>age <b id="aiAge" class="mono">&mdash;</b> ms</span></div>
+    <div style="margin:6px 0">CPU budget <b id="aiBud" class="mono">&mdash;</b> %<div class="bar"><i id="aiBar" style="width:0"></i></div></div>
+    <canvas id="budPlot" height="110" aria-label="stage reached versus CPU budget"></canvas>
+    <div class="mut" style="font-size:12px">Stage reached vs CPU budget, last 60 s. The AI can only add braking (capped); a dead AI never changes the stopping outcome.</div>
+  </section>
+  <section class="card c8"><h2>Control-loop latency <span id="sloTxt" class="mut"></span></h2>
+    <canvas id="lat" height="170" aria-label="brakectl response time per iteration"></canvas>
+    <div class="row"><span>window p50 <b id="p50" class="mono">&mdash;</b> us</span><span>p99 <b id="p99" class="mono">&mdash;</b> us</span><span>max <b id="pmax" class="mono">&mdash;</b> us</span><span>misses <b id="miss" class="mono">0</b></span></div>
+  </section>
+  <section class="card c4"><h2>Processes &amp; denied access</h2><svg id="map" viewBox="0 0 420 300" role="img" aria-label="process map"></svg></section>
+  <section class="card c12"><h2>Inject a fault <span class="mut" style="text-transform:none;letter-spacing:0">(runs reset, inject, start; same seed gives the same run)</span></h2><div id="faults"></div></section>
+  <section class="card c6"><h2>Event log</h2><div id="log" aria-live="off"></div></section>
+  <section class="card c6"><h2>Scorecard &amp; incident postmortem</h2><div id="score" class="mut">no results file loaded (start the server with --results)</div><div id="pm" style="margin-top:8px"></div></section>
+</main>
+<footer id="foot">Timings from a virtualised or reference target are valid for A/B comparison, not as absolute figures. Nothing on this page is invented by the browser: every value is a message from the guest telemetry stream.</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const S={hello:null,mode:null,tick:null,procs:{},events:new Map(),denials:[],lat:[],bud:[],faults:[],busy:false,run:null,lastTickAt:0,deadline:null,results:null,phase:'idle'};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function el(tag,attrs,...kids){const e=document.createElement(tag);for(const k in (attrs||{})){if(k==='class')e.className=attrs[k];else if(k==='text')e.textContent=attrs[k];else e.setAttribute(k,attrs[k]);}for(const c of kids)e.append(c);return e;}
+function fmt(v,n=1){return (v===null||v===undefined||Number.isNaN(v))?'—':(+v).toFixed(n);}
+
+/* ---------- connection ---------- */
+function connect(){
+  const es=new EventSource('/stream');
+  es.onopen=()=>{$('conn').textContent='stream: up';};
+  es.onerror=()=>{$('conn').textContent='stream: reconnecting';};
+  es.onmessage=m=>{let o;try{o=JSON.parse(m.data);}catch(e){return;}onMsg(o);};
+}
+function onMsg(m){
+  switch(m.t){
+    case 'bridge': S.bridge=m; if(!m.connected){setBanner('wait','Guest telemetry not connected'+(m.error?' ('+m.error+')':'')+' ...');} if(m.epoch!==S.epoch){S.epoch=m.epoch;S.events.clear();$('log').textContent='';S.denials=[];} break;
+    case 'hello': S.hello=m;S.mode=m.mode;S.deadline=m.deadline_us;paintBanner();paintMode();break;
+    case 'tick': onTick(m);break;
+    case 'procs': S.mode=m.mode||S.mode;S.procs={};for(const p of m.procs)S.procs[p.name]=p;paintMode();drawMap();break;
+    case 'event': onEvent(m);break;
+    case 'scenario': S.phase=m.phase;paintPhase(m.phase);break;
+  }
+}
+function setBanner(cls,text){const b=$('banner');b.className=cls;b.textContent=text;}
+function paintBanner(){
+  const h=S.hello;if(!h)return;
+  const k=h.platform;
+  if(k==='qnx')setBanner('ok','QNX target: '+(h.uname||'')+'. Virtualised timing: compare Bulkhead vs Monolith, do not quote absolute microseconds.');
+  else if(k==='linux-ref')setBanner('bad','LINUX REFERENCE RUN: NOT QNX. This shows the logic, not QNX behaviour. ('+(h.uname||'')+')');
+  else if(k==='mock')setBanner('bad','MOCK DATA: simulated by mock_guest.py for UI development. NOT QNX, NOT REAL.');
+  else setBanner('bad','Unknown platform "'+k+'": treat all data as unverified.');
+}
+function paintMode(){
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
+  $('sloTxt').textContent=S.deadline?'(deadline '+S.deadline+' us)':'';
+}
+function paintPhase(ph){const p=$('phase');p.textContent=ph;p.className='pill p-'+ph;}
+
+/* ---------- ticks ---------- */
+function onTick(t){
+  S.tick=t;S.lastTickAt=performance.now();
+  if(t.loop&&t.loop.deadline_us)S.deadline=t.loop.deadline_us;
+  paintPhase(t.phase);S.phase=t.phase;
+  $('tS').textContent=fmt(t.t_s,2);$('vV').textContent=fmt(t.car&&t.car.v);$('gG').textContent=fmt(t.gap);
+  const b=t.brake||{};$('bB').textContent=fmt(b.applied,2);$('bSrc').textContent=b.src?'by '+b.src+(b.writers>1?' ('+b.writers+' writers!)':''):'';
+  $('dm').textContent=t.wd?(t.wd.tripped?'TRIPPED':fmt(t.wd.deadman_ms_left,0)+' ms'):'—';
+  $('dm').style.color=t.wd&&t.wd.tripped?css('--bad'):'';
+  const ai=t.ai||{};$('aiState').textContent=ai.state||'—';$('aiStage').textContent=ai.stage??'—';$('aiRisk').textContent=fmt(ai.risk,2);$('aiAge').textContent=fmt(ai.age_ms,0);
+  $('aiBud').textContent=fmt(ai.budget_pct,0);$('aiBar').style.width=Math.max(0,Math.min(100,ai.budget_pct||0))+'%';
+  const L=t.loop||{};$('p50').textContent=fmt(L.p50_us,0);$('p99').textContent=fmt(L.p99_us,0);$('pmax').textContent=fmt(L.max_us,0);
+  const lats=L.lat_us||[],n=lats.length,now=t.ts_ms;
+  for(let i=0;i<n;i++)S.lat.push([now-50+(i+0.5)*50/n,lats[i]]);
+  if(L.misses){S.lat.push([now,-L.misses]);S.missTotal=(S.missTotal||0)+L.misses;$('miss').textContent=S.missTotal;}
+  const cut=now-20000;while(S.lat.length&&S.lat[0][0]<cut)S.lat.shift();
+  if(ai.stage!==undefined&&ai.budget_pct!==undefined){S.bud.push([now,ai.budget_pct,ai.stage]);if(S.bud.length>1200)S.bud.shift();}
+}
+
+/* ---------- events ---------- */
+function onEvent(e){
+  if(S.events.has(e.id))return;S.events.set(e.id,e);
+  const log=$('log');const stick=log.scrollTop+log.clientHeight>=log.scrollHeight-8;
+  const d=el('div',{class:e.sev||'info',id:'ev-'+e.id});
+  d.append(el('span',{class:'eid','data-id':e.id,text:e.id}),' '+(e.t_s===null||e.t_s===undefined?'':fmt(e.t_s,2)+'s '),el('b',{text:e.src+':'}),' '+e.kind+' – '+e.msg);
+  log.append(d);while(log.children.length>400)log.firstChild.remove();if(stick)log.scrollTop=log.scrollHeight;
+  if(e.kind==='scenario_reset'){S.missTotal=0;$('miss').textContent='0';S.lat.length=0;S.bud.length=0;S.denials=[];}
+  if(e.kind==='denial'||e.kind==='attack_success'){const x=e.detail||{};S.denials.push({from:x.from||e.src,to:x.to||'simhw',op:x.op||'',breach:e.kind==='attack_success',at:performance.now()});drawMap();}
+  if(e.kind==='scenario_end'){S.busy=false;paintFaultButtons();}
+}
+$('log').addEventListener('click',ev=>{const id=ev.target.dataset&&ev.target.dataset.id;if(id)flash(id);});
+function flash(id){const n=$('ev-'+id);if(!n)return;n.scrollIntoView({block:'center'});n.classList.add('hl');setTimeout(()=>n.classList.remove('hl'),2500);}
+
+/* ---------- drawing ---------- */
+function fit(c){const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;const w=Math.max(10,Math.round(r.width)),h=+c.getAttribute('height');if(c.width!==w*dpr||c.height!==h*dpr){c.width=w*dpr;c.height=h*dpr;}const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return[g,w,h];}
+function drawRoad(){
+  const[g,w,h]=fit($('road'));g.clearRect(0,0,w,h);
+  const t=S.tick,fg=css('--fg'),mut=css('--mut'),line=css('--line');
+  const gap0=90,pad=30,x0=pad,x1=w-pad-10,sc=(x1-x0)/(gap0+10);
+  g.fillStyle=line;g.fillRect(0,h*0.62,w,28);g.strokeStyle=mut;g.setLineDash([14,12]);g.beginPath();g.moveTo(0,h*0.62+14);g.lineTo(w,h*0.62+14);g.stroke();g.setLineDash([]);
+  const ox=t&&t.obs?t.obs.x:gap0;const carX=t&&t.car?t.car.x:0;
+  const px=x=>x0+Math.max(-5,Math.min(gap0+10,x))*sc;
+  g.fillStyle=css('--warn');g.fillRect(px(ox),h*0.62-20,12,48);g.fillStyle=fg;g.font='11px system-ui';g.fillText('obstacle',px(ox)-18,h*0.62-26);
+  const crashed=t&&t.phase==='crashed';
+  g.fillStyle=crashed?css('--bad'):css('--car');const cx=px(carX);g.fillRect(cx-34,h*0.62-4,34,20);g.fillRect(cx-26,h*0.62-14,18,12);
+  g.fillStyle=fg;g.beginPath();g.arc(cx-24,h*0.62+18,5,0,7);g.arc(cx-8,h*0.62+18,5,0,7);g.fill();
+  if(t&&t.brake&&t.brake.applied>0.02){g.fillStyle=css('--bad');g.fillRect(cx-37,h*0.62,3,12);}
+  if(t&&t.phase==='stopped'&&t.gap>0){g.strokeStyle=css('--ok');g.beginPath();g.moveTo(cx,h*0.62+34);g.lineTo(px(ox),h*0.62+34);g.stroke();g.fillStyle=css('--ok');g.fillText('stopped '+fmt(t.gap,1)+' m short',(cx+px(ox))/2-40,h*0.62+48);}
+  if(crashed){g.fillStyle=css('--bad');g.font='bold 18px system-ui';g.fillText('COLLISION',w/2-45,28);}
+  if(!t){g.fillStyle=mut;g.font='13px system-ui';g.fillText('waiting for telemetry ...',pad,30);}
+}
+function drawLat(){
+  const[g,w,h]=fit($('lat'));g.clearRect(0,0,w,h);
+  const now=S.tick?S.tick.ts_ms:0,dl=S.deadline||2500,mut=css('--mut'),line=css('--line');
+  let mx=dl*1.5;for(const s of S.lat)if(s[1]>mx)mx=s[1];mx=Math.min(mx,dl*40);
+  const L=40,R=8,T=8,B=18,pw=w-L-R,ph=h-T-B;const y=v=>T+ph-(Math.min(v,mx)/mx)*ph;
+  g.strokeStyle=line;g.strokeRect(L,T,pw,ph);g.fillStyle=mut;g.font='11px system-ui';g.fillText('0',L-14,T+ph);g.fillText(Math.round(mx)+' us',2,T+10);g.fillText('-20 s',L,h-4);g.fillText('now',w-R-22,h-4);
+  g.strokeStyle=css('--bad');g.setLineDash([6,4]);g.beginPath();g.moveTo(L,y(dl));g.lineTo(L+pw,y(dl));g.stroke();g.setLineDash([]);g.fillStyle=css('--bad');g.fillText('deadline '+dl+' us',L+6,y(dl)-4);
+  for(const s of S.lat){const x=L+((s[0]-(now-20000))/20000)*pw;if(x<L)continue;
+    if(s[1]<0){g.fillStyle=css('--bad');g.fillRect(x-1,T,2,ph);continue;}
+    g.fillStyle=s[1]>dl?css('--bad'):css('--acc');g.fillRect(x-1,y(s[1])-1,2,2.5);}
+  if(S.tick&&S.tick.wd&&S.tick.wd.tripped){g.fillStyle=css('--warn');g.fillText('dead-man tripped: failsafe brake active',L+pw-230,T+14);}
+}
+function drawBud(){
+  const[g,w,h]=fit($('budPlot'));g.clearRect(0,0,w,h);const mut=css('--mut'),L=26,B=14,T=4,pw=w-L-4,ph=h-B-T;
+  g.strokeStyle=css('--line');g.strokeRect(L,T,pw,ph);g.fillStyle=mut;g.font='10px system-ui';g.fillText('3',10,T+10);g.fillText('0',10,T+ph);g.fillText('budget 0%',L,h-2);g.fillText('100%',w-34,h-2);
+  const now=S.tick?S.tick.ts_ms:0;for(const p of S.bud){if(now-p[0]>60000)continue;const x=L+(p[1]/100)*pw,y=T+ph-(p[2]/3)*ph;g.fillStyle=css('--acc');g.globalAlpha=Math.max(.15,1-(now-p[0])/60000);g.fillRect(x-1.5,y-1.5,3,3);}g.globalAlpha=1;
+}
+const NODES={supervisor:[210,26],telemetry:[372,60],simhw:[345,150],brakectl:[210,128],aiperc:[70,70],infotainment:[70,190],chaos:[210,262]};
+const EDGES=[['brakectl','simhw'],['brakectl','aiperc'],['supervisor','brakectl'],['supervisor','aiperc'],['supervisor','infotainment'],['chaos','infotainment'],['chaos','aiperc'],['brakectl','telemetry']];
+function sc(state){return state==='up'?css('--ok'):(state==='starting'||state==='restarting')?css('--warn'):(state==='down'||state==='hung')?css('--bad'):css('--grey');}
+function drawMap(){
+  const svg=$('map');svg.textContent='';const NS='http://www.w3.org/2000/svg';
+  const mk=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;svg.append(e);return e;};
+  const mono=S.mode==='monolith';
+  const defs=mk('defs',{});const mkr=document.createElementNS(NS,'marker');mkr.setAttribute('id','ah');mkr.setAttribute('markerWidth','8');mkr.setAttribute('markerHeight','8');mkr.setAttribute('refX','7');mkr.setAttribute('refY','3');mkr.setAttribute('orient','auto');const pa=document.createElementNS(NS,'path');pa.setAttribute('d','M0,0 L7,3 L0,6 Z');pa.setAttribute('fill',css('--bad'));mkr.append(pa);defs.append(mkr);
+  if(mono){mk('rect',{x:10,y:34,width:200,height:200,rx:10,fill:'none',stroke:css('--warn'),'stroke-dasharray':'6 4','stroke-width':2});mk('text',{x:16,y:48,fill:css('--warn'),'font-size':11},'monolith: one process, one fate');}
+  for(const[a,b]of EDGES){const A=NODES[a],B=NODES[b];mk('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:css('--line'),'stroke-width':1.5});}
+  const now=performance.now();S.denials=S.denials.filter(d=>now-d.at<12000);
+  const extra={};const EXP=[[335,262],[395,225],[300,230]];let xi=0;
+  for(const d of S.denials){for(const nm of[d.from,d.to]){if(!NODES[nm]&&!extra[nm]){extra[nm]=EXP[xi++%EXP.length];}}}
+  const POS=n=>NODES[n]||extra[n]||NODES.simhw;
+  const seen=new Map();for(const d of S.denials){const k=d.from+'>'+d.to+'>'+d.op+d.breach;const o=seen.get(k);seen.set(k,{...d,n:(o?o.n:0)+1});}
+  [...seen.values()].forEach((d,i)=>{const A=POS(d.from),B=POS(d.to);const dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy)||1;const off=(46+i*22)*(i%2?-1:1);
+    const mx=(A[0]+B[0])/2-dy/len*off,my=(A[1]+B[1])/2+dx/len*off;const col=d.breach?css('--warn'):css('--bad');
+    mk('path',{d:`M${A[0]},${A[1]} Q${mx},${my} ${B[0]},${B[1]}`,fill:'none',stroke:col,'stroke-width':2.5,'marker-end':'url(#ah)',opacity:Math.max(.3,1-(now-d.at)/12000)});
+    mk('text',{x:Math.min(Math.max(mx,80),310),y:my+4,fill:col,'font-size':10,'font-weight':700,'text-anchor':'middle'},(d.breach?'BREACH ':'DENIED ')+d.op+(d.n>1?' x'+d.n:''));});
+  for(const n in extra){const[x,y]=extra[n];mk('rect',{x:x-34,y:y-13,width:68,height:26,rx:8,fill:css('--panel'),stroke:css('--warn'),'stroke-width':2,'stroke-dasharray':'4 3'});mk('text',{x,y:y+4,'text-anchor':'middle',fill:css('--fg'),'font-size':11},n);}
+  for(const n in NODES){const[x,y]=NODES[n];const p=S.procs[n];const st=p?p.state:'disabled';
+    mk('rect',{x:x-46,y:y-15,width:92,height:30,rx:8,fill:css('--panel'),stroke:sc(st),'stroke-width':2.5});
+    mk('text',{x,y:y-1,'text-anchor':'middle',fill:css('--fg'),'font-size':12,'font-weight':600},n);
+    mk('text',{x,y:y+11,'text-anchor':'middle',fill:css('--mut'),'font-size':9.5},(p?st+(p.restarts?' · restarts '+p.restarts:''):'no data')+(p&&p.type?' · '+p.type:''));}
+}
+
+/* ---------- controls ---------- */
+async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});let j={};try{j=await r.json();}catch(e){}if(!r.ok&&!j.err)j.err='HTTP '+r.status;return j;}
+document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=async()=>{
+  if(b.dataset.m===S.mode)return;$('modeMsg').textContent='restarting the stack as '+b.dataset.m+' ...';b.disabled=true;
+  const j=await api('/api/mode',{mode:b.dataset.m});b.disabled=false;$('modeMsg').textContent=j.ok?'':'mode change failed: '+(j.err||'?');if(j.ok)S.mode=b.dataset.m,paintMode();});
+async function runFault(f){
+  if(S.busy)return;S.busy=true;paintFaultButtons();$('modeMsg').textContent='';
+  const body={seed:+$('seed').value||1,fault:f?f.id:undefined};if(f&&f.inject_default){body.when=f.inject_default.when;body.at_s=f.inject_default.at_s;if(f.inject_default.params)body.params=f.inject_default.params;}
+  const j=await api('/api/run',body);S.run={mode:S.mode,fault:f?f.id:'clean',seed:body.seed};
+  if(!j.ok){S.busy=false;paintFaultButtons();$('modeMsg').textContent='run failed: '+(j.err||'?');}
+  setTimeout(()=>{if(S.busy&&S.phase!=='running'){S.busy=false;paintFaultButtons();}},90000);
+}
+$('btnRun').onclick=()=>runFault(null);
+function paintFaultButtons(){document.querySelectorAll('#faults button').forEach(b=>b.disabled=S.busy);$('btnRun').disabled=S.busy;}
+async function loadFaults(){
+  const j=await api('/api/faults');S.faults=j.faults||[];const box=$('faults');box.textContent='';
+  for(const f of S.faults){const b=el('button',{type:'button'},el('b',{text:f.id+'  '+f.name}));
+    const sub=[];if(f.target)sub.push('target: '+f.target);b.append(el('small',{text:sub.join(' ')}));
+    for(const r of (f.requires||[]))b.append(el('span',{class:'tag',text:r}));
+    b.onclick=()=>runFault(f);box.append(b);}
+  if(j.source==='builtin')box.append(el('div',{class:'mut',text:'(built-in list: '+(j.note||'')+')'}));
+}
+
+/* ---------- scorecard + postmortem ---------- */
+async function loadResults(){
+  const r=await fetch('/api/results');if(!r.ok)return;const res=await r.json();S.results=res;
+  const box=$('score');box.textContent='';
+  box.append(el('div',{class:'mut',text:(res.label||'')+' – '+(res.runs||[]).length+' runs'}));
+  const by={};const fs=new Set();for(const x of res.runs||[]){by[x.mode+'/'+x.fault]=x;fs.add(x.fault);}
+  const t=el('table',{});t.append(el('tr',{},el('th',{text:'fault'}),el('th',{text:'Bulkhead'}),el('th',{text:'Monolith'})));
+  for(const f of [...fs].sort()){const tr=el('tr',{},el('td',{text:f}));
+    for(const m of['bulkhead','monolith']){const x=by[m+'/'+f];const td=el('td',{});
+      if(x){const c=el('span',{class:'chip '+(['contained','degraded','failed'].includes(x.verdict)?x.verdict:'na'),text:x.verdict});c.onclick=()=>showPm(x);td.append(c);}else td.textContent='—';tr.append(td);}
+    t.append(tr);}
+  box.append(t);
+}
+async function showPm(run){
+  const box=$('pm');box.textContent='';
+  box.append(el('div',{},el('b',{text:run.run_id}),el('span',{class:'mut',text:' – '+(run.verdict_reasons||[]).join('; ')})));
+  const r=await fetch('/api/postmortem?run='+encodeURIComponent(run.run_id));
+  if(!r.ok){box.append(el('div',{class:'mut',text:'No postmortem file for this run (generate one with: python3 -m incident_commander).'}));return;}
+  const pm=await r.json();box.append(el('div',{class:'mut',text:'provider: '+pm.provider+' · checker kept '+(pm.sentences||[]).length+' of '+(pm.checker&&pm.checker.checked)+' sentences; every sentence cites events'}));
+  const ul=el('ul',{});for(const s of pm.sentences||[]){const li=el('li',{},s.text+' ');for(const c of s.cites||[]){const cc=el('span',{class:'cite',text:c});const ev=S.events.get(c);if(ev)cc.title=ev.msg;cc.onclick=()=>flash(c);li.append(cc,' ');}ul.append(li);}box.append(ul);
+  if((pm.rejected||[]).length)box.append(el('div',{class:'mut',text:pm.rejected.length+' sentence(s) rejected by the citation checker and not shown.'}));
+}
+
+/* ---------- loop ---------- */
+function frame(){drawRoad();drawLat();drawBud();requestAnimationFrame(frame);}
+setInterval(()=>{drawMap();if(S.tick&&performance.now()-S.lastTickAt>2500&&$('conn').textContent==='stream: up')$('conn').textContent='stream: up, guest silent';},1000);
+window.addEventListener('resize',()=>{});
+connect();loadFaults();loadResults();drawMap();frame();
+</script>
+</body>
+</html>

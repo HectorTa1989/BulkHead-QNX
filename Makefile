@@ -54,5 +54,8 @@ test-guest:
 test-host:
 	cd host/training && python3 -m unittest -q
 	cd host/bulkhead-gauntlet && python3 -m unittest discover -q -s tests -t .
+	cd host/incident-commander && python3 -m unittest discover -q -s tests
+	cd host/bulkhead-report && python3 -m unittest discover -q -s tests
+	cd host/bulkhead-dashboard && python3 -m unittest discover -q -s tests
 clean:
 	rm -rf build
