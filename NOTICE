@@ -1,0 +1,7 @@
+Bulkhead
+Copyright 2026 Bulkhead contributors. Licensed under the Apache License, Version 2.0.
+
+QNX and QNX Neutrino are trademarks of BlackBerry Limited, used here only to name
+the operating system this project targets. This repository contains no QNX software,
+headers, libraries, images or logos. Building the QNX guest requires the user's own
+QNX Software Development Platform 8.0 under their own licence.

@@ -1,0 +1,16 @@
+# Build output
+build/
+*.o
+*.a
+__pycache__/
+*.pyc
+.pytest_cache/
+# Never commit QNX SDP content, images or logos
+qnx*/
+*.ifs
+*.qnx6
+output/
+# Local run artefacts (curated copies go in evidence/ or report/)
+runs-local/
+.env
+*.key
