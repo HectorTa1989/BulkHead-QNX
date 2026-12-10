@@ -1,0 +1,43 @@
+{
+ "run_id": "monolith-F04-seed1",
+ "provider": "templated",
+ "model": "",
+ "sentences": [
+  {
+   "text": "The fault was injected: fault F04 started: memory leak [evt:E000581]",
+   "cites": [
+    "E000581"
+   ]
+  },
+  {
+   "text": "5715 ms after the fault started: vehicle stopped with 5.12 m margin [evt:E000585] [evt:E000581]",
+   "cites": [
+    "E000585",
+    "E000581"
+   ]
+  },
+  {
+   "text": "Outcome: scenario ended: stopped, final gap 5.12 m [evt:E000584]",
+   "cites": [
+    "E000584"
+   ]
+  },
+  {
+   "text": "Safety-loop deadline misses during the fault: 2 [metrics]",
+   "cites": [
+    "metrics"
+   ]
+  },
+  {
+   "text": "The vehicle did not crash and stopped with a margin of 5.12 m [metrics]",
+   "cites": [
+    "metrics"
+   ]
+  }
+ ],
+ "rejected": [],
+ "checker": {
+  "ok": true,
+  "checked": 5
+ }
+}

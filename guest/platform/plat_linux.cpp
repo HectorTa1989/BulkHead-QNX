@@ -173,10 +173,17 @@ bool SvcServer::reply(uint64_t from, const void* buf, size_t n) { return send((i
 
 void SvcClient::close() { if (coid_ >= 0) { ::close(coid_); coid_ = -1; } }
 int SvcClient::call(const char* name, const void* req, size_t rn, void* resp, size_t cap, int64_t timeout_ns) {
+    std::string sp = path_for((std::string("/svc/") + name).c_str());
+    struct stat sb;
+    uint64_t stamp = stat(sp.c_str(), &sb) == 0 ? ((uint64_t)sb.st_ino << 20) ^ (uint64_t)sb.st_mtim.tv_nsec ^ (uint64_t)sb.st_mtim.tv_sec : 0;
+    // The server may have been restarted since we connected: its socket file is new. A stale connection would fail
+    // instantly and silently (and a "kill the target" request would look like it had worked), so reconnect.
+    if (coid_ >= 0 && stamp != stamp_) close();
     if (coid_ < 0 || name_ != name) {
         close(); name_ = name;
-        coid_ = connect_to(path_for((std::string("/svc/") + name).c_str()));
+        coid_ = connect_to(sp);
         if (coid_ < 0) { int e = coid_; coid_ = -1; return e; }
+        stamp_ = stamp;
     }
     if (send(coid_, req, rn, MSG_NOSIGNAL) < 0) { int e = errno; close(); return -e; }
     int w = wait_readable(coid_, timeout_ns);

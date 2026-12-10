@@ -1,0 +1,4 @@
+# Appended to /etc/startup/post_startup.sh. Rendered by scripts/make-image.sh.
+# @SUPERVISOR_LAUNCH@ is "on -T supervisor_t" when the image has a secpol policy, empty otherwise.
+mkdir -p /data/bulkhead
+BULKHEAD_RUN=/data/bulkhead BULKHEAD_START_MODE=bulkhead @SUPERVISOR_LAUNCH@ /system/bin/bulkhead/supervisor > /data/bulkhead/supervisor.log 2>&1 &

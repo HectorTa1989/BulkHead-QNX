@@ -1,0 +1,17 @@
+{
+ "run_id": "monolith-F09-seed1",
+ "metrics": {
+  "deadline_misses": 0,
+  "pre_fault_misses": 0,
+  "worst_latency_us": 1201,
+  "worst_latency_x_slo": 0.21,
+  "crashed": false,
+  "stopping_margin_m": 5.112,
+  "time_to_detect_ms": null,
+  "mttr_ms": null,
+  "blast_radius": [],
+  "denials": 0,
+  "attack_successes": 0
+ },
+ "verdict": "contained"
+}

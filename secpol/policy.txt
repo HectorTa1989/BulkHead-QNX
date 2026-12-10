@@ -1,0 +1,41 @@
+# Bulkhead security policy (QNX 8.0 secpol language).
+#
+# STATUS: UNVERIFIED (spike V6). Syntax follows the QNX 8.0 documentation ("Security policy language":
+# `type`, `allow_attach <type> <path>;`, `allow <src> <dst> : channel connect;`). It has NOT been compiled or pushed on
+# a real target. This file is the Bulkhead part only: it must be merged with a base policy for the system services
+# (see secpol/README.md); a policy that omits them leaves a `--secpol=secure` image unable to boot.
+#
+# Design rule: deny by default. Every connection that is not listed below does not exist. The two denied paths the
+# gauntlet exercises are F07 (rogue attaches /dev/sim/brake) and F08 (infotainment connects to the safety channel).
+
+type simhw_t;           # simulated hardware: the only server of /dev/sim/*
+type brakectl_t;        # safety controller
+type aiperc_t;          # AI advisor
+type infotainment_t;    # untrusted tenant
+type supervisor_t;
+type chaos_t;           # fault injector (test harness)
+type telemetry_t;
+type rogue_t;           # attacker spawned by chaos for F07
+
+# --- who may be a resource manager for which path (F07: rogue_t has no allow_attach, so its attach is refused)
+allow_attach simhw_t /dev/sim/radar;
+allow_attach simhw_t /dev/sim/brake;
+allow_attach simhw_t /dev/sim/status;
+allow_attach simhw_t /dev/sim/ctl;
+
+# --- who may talk to the hardware (F08: infotainment_t has no rule to simhw_t, so its open() fails)
+allow brakectl_t simhw_t : channel connect;      # radar in, brake out
+allow telemetry_t simhw_t : channel connect;     # status
+allow supervisor_t simhw_t : channel connect;    # ctl (scenario control)
+allow chaos_t simhw_t : channel connect;         # status polling for trigger times
+
+# --- advisory path and the safety channel
+allow brakectl_t aiperc_t : channel connect;     # advice requests (bounded by TimerTimeout)
+allow chaos_t aiperc_t : channel connect;        # fault hooks
+allow chaos_t infotainment_t : channel connect;  # fault hooks
+allow infotainment_t aiperc_t : channel connect; # a legitimate client of the AI service; F09 floods this channel
+# NOT allowed, on purpose: infotainment_t -> brakectl_t, infotainment_t -> simhw_t, aiperc_t -> simhw_t, rogue_t -> anything.
+
+# --- abilities (priority range, mlockall, runmask, clock): see docs/SPIKES.md V3.
+# TODO(V3): derive from `secpolgenerate` output and the QNX "Abilities Reference"; give brakectl_t only what the
+# safety loop needs and give infotainment_t none of: priority raise, clock set, spawn beyond its rlimit.

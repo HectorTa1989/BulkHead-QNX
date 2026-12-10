@@ -1,0 +1,10 @@
+# Bulkhead binaries on the system partition. Rendered by scripts/make-image.sh (@BH_BUILD@ = absolute build dir).
+# Format: mkifs buildfile lines. UNVERIFIED (spike V1/V2): check against output/build/*.build after the first run.
+[perms=0755] /system/bin/bulkhead/supervisor=@BH_BUILD@/supervisor
+[perms=0755] /system/bin/bulkhead/simhw=@BH_BUILD@/simhw
+[perms=0755] /system/bin/bulkhead/brakectl=@BH_BUILD@/brakectl
+[perms=0755] /system/bin/bulkhead/aiperc=@BH_BUILD@/aiperc
+[perms=0755] /system/bin/bulkhead/infotainment=@BH_BUILD@/infotainment
+[perms=0755] /system/bin/bulkhead/chaos=@BH_BUILD@/chaos
+[perms=0755] /system/bin/bulkhead/telemetry=@BH_BUILD@/telemetry
+[perms=0755] /system/bin/bulkhead/monolith=@BH_BUILD@/monolith

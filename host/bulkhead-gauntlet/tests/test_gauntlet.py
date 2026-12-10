@@ -106,6 +106,13 @@ class Compute(unittest.TestCase):
         self.assertEqual((m["denials"], m["attack_successes"]), (1, 1))
         self.assertEqual(metrics.verdict(m, "infotainment")[0], "failed")
 
+    def test_ai_timeout_reported_by_brakectl_counts_as_detection_of_aiperc_fault(self):
+        msgs = trace([ev(3, 2040, "ai_timeout", "brakectl")])
+        m, _ = metrics.compute(msgs, "aiperc", "F06")
+        self.assertEqual(m["time_to_detect_ms"], 40)
+        m, _ = metrics.compute(msgs, "infotainment", "F12")
+        self.assertIsNone(m["time_to_detect_ms"])
+
     def test_missing_start_is_reported(self):
         m, problems = metrics.compute([tick(1)], "aiperc", "F05")
         self.assertIsNone(m)

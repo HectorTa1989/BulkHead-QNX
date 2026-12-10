@@ -1,0 +1,43 @@
+{
+ "run_id": "bulkhead-F03-seed1",
+ "provider": "templated",
+ "model": "",
+ "sentences": [
+  {
+   "text": "The fault was injected: fault F03 started: fork bomb (bounded to 200 children) [evt:E000111]",
+   "cites": [
+    "E000111"
+   ]
+  },
+  {
+   "text": "5731 ms after the fault started: vehicle stopped with 5.12 m margin [evt:E000114] [evt:E000111]",
+   "cites": [
+    "E000114",
+    "E000111"
+   ]
+  },
+  {
+   "text": "Outcome: scenario ended: stopped, final gap 5.12 m [evt:E000113]",
+   "cites": [
+    "E000113"
+   ]
+  },
+  {
+   "text": "Safety-loop deadline misses during the fault: 0 [metrics]",
+   "cites": [
+    "metrics"
+   ]
+  },
+  {
+   "text": "The vehicle did not crash and stopped with a margin of 5.12 m [metrics]",
+   "cites": [
+    "metrics"
+   ]
+  }
+ ],
+ "rejected": [],
+ "checker": {
+  "ok": true,
+  "checked": 5
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "run_id": "bulkhead-F13-seed1",
+ "provider": "templated",
+ "model": "",
+ "sentences": [
+  {
+   "text": "The fault was injected: fault F13 started: disk flood (up to 64 MB) [evt:E000362]",
+   "cites": [
+    "E000362"
+   ]
+  },
+  {
+   "text": "5760 ms after the fault started: vehicle stopped with 5.13 m margin [evt:E000366] [evt:E000362]",
+   "cites": [
+    "E000366",
+    "E000362"
+   ]
+  },
+  {
+   "text": "Outcome: scenario ended: stopped, final gap 5.13 m [evt:E000365]",
+   "cites": [
+    "E000365"
+   ]
+  },
+  {
+   "text": "Safety-loop deadline misses during the fault: 2 [metrics]",
+   "cites": [
+    "metrics"
+   ]
+  },
+  {
+   "text": "The vehicle did not crash and stopped with a margin of 5.12 m [metrics]",
+   "cites": [
+    "metrics"
+   ]
+  }
+ ],
+ "rejected": [],
+ "checker": {
+  "ok": true,
+  "checked": 5
+ }
+}

@@ -64,6 +64,7 @@ public:
     void close();
 private:
     int coid_ = -1, lpid_ = 0, lchid_ = 0;  // lpid_/lchid_: QNX registry entry the connection was made to
+    uint64_t stamp_ = 0;  // Linux reference: identity of the server socket the connection was made to
     std::string name_;
 };
 

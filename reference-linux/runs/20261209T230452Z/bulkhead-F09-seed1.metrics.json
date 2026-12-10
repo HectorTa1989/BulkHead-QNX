@@ -1,0 +1,19 @@
+{
+ "run_id": "bulkhead-F09-seed1",
+ "metrics": {
+  "deadline_misses": 1,
+  "pre_fault_misses": 0,
+  "worst_latency_us": 7132,
+  "worst_latency_x_slo": 1.25,
+  "crashed": false,
+  "stopping_margin_m": 5.105,
+  "time_to_detect_ms": 1011,
+  "mttr_ms": 1103,
+  "blast_radius": [
+   "infotainment"
+  ],
+  "denials": 0,
+  "attack_successes": 0
+ },
+ "verdict": "degraded"
+}

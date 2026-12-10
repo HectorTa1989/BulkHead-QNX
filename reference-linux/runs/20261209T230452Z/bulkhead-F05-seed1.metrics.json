@@ -1,0 +1,19 @@
+{
+ "run_id": "bulkhead-F05-seed1",
+ "metrics": {
+  "deadline_misses": 0,
+  "pre_fault_misses": 0,
+  "worst_latency_us": 4085,
+  "worst_latency_x_slo": 0.72,
+  "crashed": false,
+  "stopping_margin_m": 5.129,
+  "time_to_detect_ms": 2,
+  "mttr_ms": 73,
+  "blast_radius": [
+   "aiperc"
+  ],
+  "denials": 0,
+  "attack_successes": 0
+ },
+ "verdict": "contained"
+}

@@ -89,6 +89,12 @@ class Gauntlet:
                 "unsupported_reason": None, "event_ids": [], "evidence": {}, "notes": ""}
         d = fault["inject_default"]
         fseed = (seed_override if seed_override is not None else self.seed) + (zlib.crc32(fid.encode()) % 1000)
+        base["scenario_seed"] = fseed
+        # Every run starts from a freshly started stack: a hung thread, a leaked 600 MB or a dead service left by the
+        # previous fault must not leak into this run (in Monolith mode nothing restarts the process by itself).
+        self.set_mode(mode)
+        if self.slo:
+            self.ctl.call("set_slo", deadline_us=self.slo["deadline_us"])
         self.ctl.call("scenario", kind="approach", seed=fseed)
         i = self.tel.mark()
         r = self.ctl.call("reset")
@@ -117,6 +123,11 @@ class Gauntlet:
             if end is None:
                 note = (note + "; scenario did not end within 30 s").strip("; ")
             return dict(base, status="error", verdict="n/a", verdict_reasons=[note], metrics=m or {}, notes=note)
+        if fault.get("expect_detect") and m["time_to_detect_ms"] is None:
+            # A fault that must leave a trace (a process dies, hangs, times out) left none: the injection most likely failed.
+            # Reporting that as "contained" would be a false pass, so it is an error instead.
+            note = "fault produced no observable effect (no exit, hang or timeout event): injection probably failed"
+            return dict(base, status="error", verdict="n/a", verdict_reasons=[note], metrics=m, notes=note)
         v, reasons = mx.verdict(m, fault["target"])
         base["event_ids"] = [x["id"] for x in msgs if x.get("t") == "event"]
         with open(os.path.join(self.rundir, run_id + ".metrics.json"), "w") as f:

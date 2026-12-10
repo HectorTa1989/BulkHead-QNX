@@ -1,0 +1,90 @@
+{
+ "run_id": "bulkhead-F06-seed1",
+ "provider": "templated",
+ "model": "",
+ "sentences": [
+  {
+   "text": "The fault was injected: fault F06 started: deadlock / hang [evt:E000204]",
+   "cites": [
+    "E000204"
+   ]
+  },
+  {
+   "text": "56 ms after the fault started: aiperc did not answer within 10 ms (3 consecutive); advice ignored, control loop unaffected [evt:E000205] [evt:E000204]",
+   "cites": [
+    "E000205",
+    "E000204"
+   ]
+  },
+  {
+   "text": "508 ms after the fault started: aiperc heartbeat stale for 508 ms (limit 500 ms) [evt:E000206] [evt:E000204]",
+   "cites": [
+    "E000206",
+    "E000204"
+   ]
+  },
+  {
+   "text": "518 ms after the fault started: aiperc (pid 3298) died on signal 9 [evt:E000208] [evt:E000204]",
+   "cites": [
+    "E000208",
+    "E000204"
+   ]
+  },
+  {
+   "text": "518 ms after the fault started: restart of aiperc scheduled in 50 ms [evt:E000209] [evt:E000204]",
+   "cites": [
+    "E000209",
+    "E000204"
+   ]
+  },
+  {
+   "text": "589 ms after the fault started: aiperc answering again after 29 timeouts [evt:E000211] [evt:E000204]",
+   "cites": [
+    "E000211",
+    "E000204"
+   ]
+  },
+  {
+   "text": "589 ms after the fault started: aiperc is up and heartbeating (pid 3303) [evt:E000212] [evt:E000204]",
+   "cites": [
+    "E000212",
+    "E000204"
+   ]
+  },
+  {
+   "text": "5748 ms after the fault started: vehicle stopped with 5.09 m margin [evt:E000215] [evt:E000204]",
+   "cites": [
+    "E000215",
+    "E000204"
+   ]
+  },
+  {
+   "text": "Outcome: scenario ended: stopped, final gap 5.09 m [evt:E000214]",
+   "cites": [
+    "E000214"
+   ]
+  },
+  {
+   "text": "Safety-loop deadline misses during the fault: 0 [metrics]",
+   "cites": [
+    "metrics"
+   ]
+  },
+  {
+   "text": "The vehicle did not crash and stopped with a margin of 5.09 m [metrics]",
+   "cites": [
+    "metrics"
+   ]
+  }
+ ],
+ "rejected": [
+  {
+   "text": "508 ms after the fault started: killing hung aiperc so it can be restarted [evt:E000207] [evt:E000204]",
+   "reason": "restart/recovery claim needs a proc_start/proc_ready/restart event"
+  }
+ ],
+ "checker": {
+  "ok": false,
+  "checked": 12
+ }
+}

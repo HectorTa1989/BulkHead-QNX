@@ -62,7 +62,9 @@ def compute(msgs, target, fault_id):
     for e in win_events:
         if e["ts_ms"] < tf or e["kind"] not in DETECT_KINDS:
             continue
-        if e["kind"] in ("denial", "attack_success", "deadman_trip", "brake_override") or target in _procs(e) or e["proc"] == "monolith":
+        # ai_timeout is reported by brakectl about aiperc, so it is attributable to an aiperc fault
+        if e["kind"] in ("denial", "attack_success", "deadman_trip", "brake_override") or target in _procs(e) or e["proc"] == "monolith" \
+                or (e["kind"] == "ai_timeout" and target == "aiperc"):
             detect = e["ts_ms"] - tf
             break
 

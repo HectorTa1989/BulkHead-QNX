@@ -1,0 +1,57 @@
+{
+ "run_id": "monolith-F12-seed1",
+ "provider": "templated",
+ "model": "",
+ "sentences": [
+  {
+   "text": "The fault was injected: fault F12 started: stack smash in a tenant [evt:E000832]",
+   "cites": [
+    "E000832"
+   ]
+  },
+  {
+   "text": "12 ms after the fault started: monolith (pid 3610) died on signal 6 [evt:E000834] [evt:E000832]",
+   "cites": [
+    "E000834",
+    "E000832"
+   ]
+  },
+  {
+   "text": "148 ms after the fault started: dead-man watchdog tripped: no brake command for 150 ms, applying failsafe brake 0.30 [evt:E000839] [evt:E000832]",
+   "cites": [
+    "E000839",
+    "E000832"
+   ]
+  },
+  {
+   "text": "4722 ms after the fault started: collision: gap -0.01 m, speed 9.16 m/s [evt:E000932] [evt:E000832]",
+   "cites": [
+    "E000932",
+    "E000832"
+   ]
+  },
+  {
+   "text": "Outcome: scenario ended: crashed, final gap -0.01 m [evt:E000931]",
+   "cites": [
+    "E000931"
+   ]
+  },
+  {
+   "text": "Safety-loop deadline misses during the fault: 800 [metrics]",
+   "cites": [
+    "metrics"
+   ]
+  },
+  {
+   "text": "The vehicle crashed into the obstacle [metrics]",
+   "cites": [
+    "metrics"
+   ]
+  }
+ ],
+ "rejected": [],
+ "checker": {
+  "ok": true,
+  "checked": 7
+ }
+}

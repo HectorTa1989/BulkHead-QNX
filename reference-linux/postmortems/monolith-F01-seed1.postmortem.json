@@ -1,0 +1,57 @@
+{
+ "run_id": "monolith-F01-seed1",
+ "provider": "templated",
+ "model": "",
+ "sentences": [
+  {
+   "text": "The fault was injected: fault F01 started: SIGKILL the safety controller [evt:E000415]",
+   "cites": [
+    "E000415"
+   ]
+  },
+  {
+   "text": "8 ms after the fault started: monolith (pid 3347) died on signal 9 [evt:E000417] [evt:E000415]",
+   "cites": [
+    "E000417",
+    "E000415"
+   ]
+  },
+  {
+   "text": "148 ms after the fault started: dead-man watchdog tripped: no brake command for 150 ms, applying failsafe brake 0.30 [evt:E000422] [evt:E000415]",
+   "cites": [
+    "E000422",
+    "E000415"
+   ]
+  },
+  {
+   "text": "3835 ms after the fault started: collision: gap -0.00 m, speed 11.23 m/s [evt:E000498] [evt:E000415]",
+   "cites": [
+    "E000498",
+    "E000415"
+   ]
+  },
+  {
+   "text": "Outcome: scenario ended: crashed, final gap -0.00 m [evt:E000497]",
+   "cites": [
+    "E000497"
+   ]
+  },
+  {
+   "text": "Safety-loop deadline misses during the fault: 656 [metrics]",
+   "cites": [
+    "metrics"
+   ]
+  },
+  {
+   "text": "The vehicle crashed into the obstacle [metrics]",
+   "cites": [
+    "metrics"
+   ]
+  }
+ ],
+ "rejected": [],
+ "checker": {
+  "ok": true,
+  "checked": 7
+ }
+}

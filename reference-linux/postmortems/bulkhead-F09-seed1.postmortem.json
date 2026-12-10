@@ -1,0 +1,76 @@
+{
+ "run_id": "bulkhead-F09-seed1",
+ "provider": "templated",
+ "model": "",
+ "sentences": [
+  {
+   "text": "The fault was injected: fault F09 started: message flood to aiperc's channel for 2.5 s [evt:E000279]",
+   "cites": [
+    "E000279"
+   ]
+  },
+  {
+   "text": "1011 ms after the fault started: infotainment heartbeat stale for 1010 ms (limit 1000 ms) [evt:E000280] [evt:E000279]",
+   "cites": [
+    "E000280",
+    "E000279"
+   ]
+  },
+  {
+   "text": "1021 ms after the fault started: infotainment (pid 3316) died on signal 9 [evt:E000282] [evt:E000279]",
+   "cites": [
+    "E000282",
+    "E000279"
+   ]
+  },
+  {
+   "text": "1021 ms after the fault started: restart of infotainment scheduled in 50 ms [evt:E000283] [evt:E000279]",
+   "cites": [
+    "E000283",
+    "E000279"
+   ]
+  },
+  {
+   "text": "1103 ms after the fault started: infotainment is up and heartbeating (pid 3319) [evt:E000285] [evt:E000279]",
+   "cites": [
+    "E000285",
+    "E000279"
+   ]
+  },
+  {
+   "text": "5744 ms after the fault started: vehicle stopped with 5.11 m margin [evt:E000288] [evt:E000279]",
+   "cites": [
+    "E000288",
+    "E000279"
+   ]
+  },
+  {
+   "text": "Outcome: scenario ended: stopped, final gap 5.11 m [evt:E000287]",
+   "cites": [
+    "E000287"
+   ]
+  },
+  {
+   "text": "Safety-loop deadline misses during the fault: 1 [metrics]",
+   "cites": [
+    "metrics"
+   ]
+  },
+  {
+   "text": "The vehicle did not crash and stopped with a margin of 5.11 m [metrics]",
+   "cites": [
+    "metrics"
+   ]
+  }
+ ],
+ "rejected": [
+  {
+   "text": "1011 ms after the fault started: killing hung infotainment so it can be restarted [evt:E000281] [evt:E000279]",
+   "reason": "restart/recovery claim needs a proc_start/proc_ready/restart event"
+  }
+ ],
+ "checker": {
+  "ok": false,
+  "checked": 10
+ }
+}

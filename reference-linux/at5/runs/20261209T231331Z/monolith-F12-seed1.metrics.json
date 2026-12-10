@@ -1,0 +1,21 @@
+{
+ "run_id": "monolith-F12-seed1",
+ "metrics": {
+  "deadline_misses": 810,
+  "pre_fault_misses": 0,
+  "worst_latency_us": 232,
+  "worst_latency_x_slo": 0.05,
+  "crashed": true,
+  "stopping_margin_m": null,
+  "time_to_detect_ms": 12,
+  "mttr_ms": null,
+  "blast_radius": [
+   "aiperc",
+   "brakectl",
+   "infotainment"
+  ],
+  "denials": 0,
+  "attack_successes": 0
+ },
+ "verdict": "failed"
+}
