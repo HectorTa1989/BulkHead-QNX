@@ -117,7 +117,7 @@ def render(res, postmortems=None):
     out.append('<div class="banner%s" role="note">%s</div>' % ("" if notqnx else " ok", E(label) or DASH))
     out.append('<p class="mut small">%s &middot; generated %s &middot; build %s</p>' % (E(plat.get("uname", "") or DASH), E(res.get("generated", DASH)), E(plat.get("build", "") or DASH)))
     out.append('<div class="card"><div class="sum">%s</div></div>' % E(summary(runs)))
-    out.append('<div class="card"><b>Deadline (SLO):</b> %s us &middot; <span class="mut">%s</span><br><span class="small mut">baseline: %s s, n=%s, p50 %s us, p99 %s us, p99.9 %s us, max %s us</span>%s</div>' % (
+    out.append('<div class="card"><b>Deadline (SLO):</b> %s us &middot; <span class="mut">%s</span><br><span class="small mut">baseline: %s s, n=%s, p50 %s us, p99 %s us, p99.9 %s us, max %s us</span><div style="margin-top:8px">%s</div></div>' % (
         fmt(slo.get("deadline_us")), E(slo.get("method", "")), fmt(base.get("duration_s")), fmt(base.get("n")), fmt(base.get("p50_us")), fmt(base.get("p99_us")), fmt(base.get("p999_us")), fmt(base.get("max_us")), hist_svg(base.get("hist"), slo.get("deadline_us"))))
     out.append("<h2>Scorecard</h2><div class=\"card\"><table><thead><tr><th>Fault</th><th>Bulkhead</th><th>Monolith</th></tr></thead><tbody>")
     for f in faults:

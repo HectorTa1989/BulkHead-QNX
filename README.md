@@ -59,7 +59,7 @@ matters); the deadline (SLO) is derived from a quiet baseline run (3 x p99.9, ro
 
 Open `reference-linux/index.html`. In the committed run, Monolith crashes the vehicle on F01 (kill the controller), F05
 (segfault in the AI service) and F12 (stack smash in a tenant) because one fault takes down the whole process, while
-Bulkhead stops the car with the same margin on every fault and restarts the failed service. On a 2-core shared sandbox
+Bulkhead stops the car with a positive margin (about 5 m) on every supported fault and restarts the failed service. On a 2-core shared sandbox
 some Bulkhead runs show one or two deadline misses from host scheduling noise and are marked `degraded` by the strict
 rule; that noise is exactly why the QNX run, with a pinned safety CPU, is the one that matters. A same-seed re-run (`reference-linux/at5/`) reproduced the crash / no-crash outcome in 8 of 8 fault-mode pairs and the strict verdict in 7 of 8.
 

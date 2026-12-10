@@ -11,3 +11,5 @@ templated), `runs/<stamp>/` (raw telemetry for every run, the evidence behind ev
 
 Expected noise: host scheduling jitter adds an occasional 1-2 deadline misses to a Bulkhead run (rated `degraded` by the
 strict rule). Containment results (crash or no crash, blast radius) are stable across repeated runs.
+
+Provenance: generated from the working tree at commit 01523c8 plus the harness fixes committed afterwards in 42579b4 (the report's `build` field shows the HEAD at run time). Reproduce with the command in the top-level `README.md`; expect small run-to-run differences.
