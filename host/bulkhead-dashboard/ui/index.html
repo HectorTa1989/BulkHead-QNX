@@ -138,7 +138,11 @@ function onTick(t){
 
 /* ---------- events ---------- */
 function onEvent(e){
+  // Software-emulated QNX can produce a continuous stream of timing misses.
+  // The counter above tracks them; keep the human-readable log focused on actions.
+  if(e.kind==='deadline_miss')return;
   if(S.events.has(e.id))return;S.events.set(e.id,e);
+  if(S.events.size>1000)S.events.delete(S.events.keys().next().value);
   const log=$('log');const stick=log.scrollTop+log.clientHeight>=log.scrollHeight-8;
   const d=el('div',{class:e.sev||'info',id:'ev-'+e.id});
   d.append(el('span',{class:'eid','data-id':e.id,text:e.id}),' '+(e.t_s===null||e.t_s===undefined?'':fmt(e.t_s,2)+'s '),el('b',{text:e.src+':'}),' '+e.kind+' – '+e.msg);
