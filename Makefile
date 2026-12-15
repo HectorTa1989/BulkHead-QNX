@@ -8,6 +8,7 @@ GITREV   := $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
 
 ifeq ($(PLATFORM),qnx)
   CXX      := qcc -Vgcc_ntox86_64 -lang-c++
+  PLATFORM_FLAGS := -D_QNX_SOURCE
   PLATSRC  := guest/platform/plat_qnx.cpp
   LDLIBS   := -lsocket
 else
@@ -40,11 +41,11 @@ $(BUILD)/telemetry: guest/telemetry/telemetry.cpp $(COMMON)
 # Monolith: the same three service sources, compiled WITHOUT their own main(), plus one thin main().
 $(BUILD)/monolith: guest/monolith/monolith.cpp guest/brakectl/brakectl.cpp guest/aiperc/aiperc.cpp guest/infotainment/infotainment.cpp $(COMMON) $(HOOKS) $(HDRS)
 	@mkdir -p $(BUILD)
-	$(CXX) $(CXXFLAGS) -DBH_NO_MAIN -o $@ $(filter %.cpp,$^) $(LDLIBS)
+	$(CXX) $(CXXFLAGS) $(PLATFORM_FLAGS) -DBH_NO_MAIN -o $@ $(filter %.cpp,$^) $(LDLIBS)
 
 $(BUILD)/%: $(HDRS)
 	@mkdir -p $(BUILD)
-	$(CXX) $(CXXFLAGS) -o $@ $(filter %.cpp,$^) $(LDLIBS)
+	$(CXX) $(CXXFLAGS) $(PLATFORM_FLAGS) -o $@ $(filter %.cpp,$^) $(LDLIBS)
 
 test: test-guest test-host
 test-guest:
