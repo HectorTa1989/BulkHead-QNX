@@ -4,6 +4,7 @@
 // OS, hardware, scenario and faults are identical. This is what a naive "everything in one binary" port looks like.
 // It is not a claim about any other operating system.
 #include <thread>
+#include <unistd.h>
 
 #include "../common/runtime.hpp"
 #include "../common/service.hpp"

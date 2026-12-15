@@ -85,7 +85,8 @@ struct DevAttrT { iofunc_attr_t base; int idx; };
 namespace {
 const bh::plat::DevOps* g_ops = nullptr;
 
-int io_read(resmgr_context_t* ctp, io_read_t* msg, iofunc_ocb_t* ocb) {
+int io_read(resmgr_context_t* ctp, io_read_t* msg, void* handle) {
+    auto* ocb = static_cast<iofunc_ocb_t*>(handle);
     int st = iofunc_read_verify(ctp, msg, ocb, nullptr);
     if (st != EOK) return st;
     if ((msg->i.xtype & _IO_XTYPE_MASK) != _IO_XTYPE_NONE) return ENOSYS;
@@ -99,7 +100,8 @@ int io_read(resmgr_context_t* ctp, io_read_t* msg, iofunc_ocb_t* ocb) {
     return _RESMGR_NPARTS(1);
 }
 
-int io_write(resmgr_context_t* ctp, io_write_t* msg, iofunc_ocb_t* ocb) {
+int io_write(resmgr_context_t* ctp, io_write_t* msg, void* handle) {
+    auto* ocb = static_cast<iofunc_ocb_t*>(handle);
     int st = iofunc_write_verify(ctp, msg, ocb, nullptr);
     if (st != EOK) return st;
     if ((msg->i.xtype & _IO_XTYPE_MASK) != _IO_XTYPE_NONE) return ENOSYS;
@@ -231,6 +233,9 @@ int SvcClient::call(const char* name, const void* req, size_t rn, void* resp, si
 // V6/V7: tenants are started under a secpol type with `on -T <type>`. Open question for Day 0: whether `on` execs the
 // program in place (pid stays) or forks and waits. The supervisor copes with both: it tracks the heartbeat pid.
 pid_t spawn(const char* path, const std::vector<std::string>& args, const char* secpol_type, const SpawnLimits& lim, int stdout_fd) {
+    // The stock quickstart image has no compiled secpol policy. This opt-in mode is
+    // for process-isolation bring-up only; security-type tests remain unsupported.
+    bool use_secpol = secpol_type && *secpol_type && !getenv("BULKHEAD_NO_SECPOL");
     pid_t pid = fork();
     if (pid < 0) return -errno;
     if (pid == 0) {
@@ -239,11 +244,11 @@ pid_t spawn(const char* path, const std::vector<std::string>& args, const char* 
         if (lim.nproc) { rlimit rl{(rlim_t)lim.nproc, (rlim_t)lim.nproc}; setrlimit(RLIMIT_NPROC, &rl); }
         if (stdout_fd >= 0) { dup2(stdout_fd, 1); dup2(stdout_fd, 2); }
         std::vector<std::string> v;
-        if (secpol_type && *secpol_type) { v = {"on", "-T", secpol_type, path}; }
+        if (use_secpol) { v = {"on", "-T", secpol_type, path}; }
         else v = {path};
         for (auto& a : args) v.push_back(a);
         std::vector<char*> av; for (auto& s : v) av.push_back((char*)s.c_str()); av.push_back(nullptr);
-        if (secpol_type && *secpol_type) execvp("on", av.data()); else execv(path, av.data());
+        if (use_secpol) execvp("on", av.data()); else execv(path, av.data());
         _exit(127);
     }
     return pid;

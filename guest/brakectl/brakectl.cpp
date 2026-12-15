@@ -10,6 +10,7 @@
 //  3. Asymmetric authority: advice can only add braking (arbitrate() in plant.hpp), is capped, and expires.
 #include <atomic>
 #include <thread>
+#include <unistd.h>
 
 #include "../common/params.hpp"
 #include "../common/plant.hpp"
