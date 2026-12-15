@@ -14,14 +14,12 @@ repository contains no QNX software, headers, images or logos (see `NOTICE`).
 | Service code (plant, AEB rule, arbiter, anytime NN, supervisor, chaos hooks, telemetry) | Built and unit-tested on the **Linux reference build** |
 | Linux reference gauntlet (both modes, 8 faults each) | Run; results committed in `reference-linux/` and labelled **`LINUX REFERENCE RUN: NOT QNX`** |
 | Host tools: gauntlet, Incident Commander (with citation checker), containment report, dashboard | Built and tested on the reference build and a mock guest |
-| **QNX platform layer** (`guest/platform/plat_qnx.cpp`) | **Written, never compiled, never run.** Each QNX call is tagged with the spike (V1..V10) that must confirm it |
-| secpol policy, image snippets, build and spike scripts | **Written, unverified.** Syntax checked against the QNX 8.0 documentation only |
-| Anything measured on QNX | **Nothing yet.** `evidence/` is empty on purpose until a real QNX run exists |
+| **QNX platform layer** (`guest/platform/plat_qnx.cpp`) | Eight binaries cross-compiled with QNX SDP 8.0 and run in the QNX Neutrino 8 QEMU quickstart guest. The F05 process-isolation comparison was observed; other QNX features still need spikes. |
+| secpol policy, image snippets, build and spike scripts | Windows cross-build verified with `scripts/build-qnx.ps1`; security policy was unavailable in the quickstart image, so secpol enforcement and custom image syntax remain unverified |
+| QNX guest evidence | Live F05 Monolith collision and Bulkhead stop in `evidence/runs/20261215/dashboard/`; narrated video in `submission/` |
 
-So the honest summary: the architecture, the harness and the A/B experiment are implemented and demonstrated on a
-Linux reference build; the QNX port is a complete first draft that has to be settled by the Day-0 spikes in
-`docs/SPIKES.md` on a machine with your own SDP. Numbers in this repository come only from committed run logs. No file
-here claims a QNX result that was not produced on QNX.
+The QNX quickstart guest now demonstrates one same-seed F05 comparison. The full QNX gauntlet, security policy,
+resource limits, and real-time timing claims remain open. See `docs/QNX_EVIDENCE.md` for the observed scope.
 
 ## The idea
 
@@ -78,7 +76,7 @@ python3 -m bulkhead_gauntlet --target linux-ref --build-dir ../../build/linux --
 Dashboard with the mock guest (fake data, bannered `MOCK DATA`): `python3 host/bulkhead-dashboard/mock_guest.py` and
 `python3 host/bulkhead-dashboard/server.py --faults host/bulkhead-gauntlet/faults.json`, then open http://127.0.0.1:8080/.
 
-QNX (needs your own SDP 8.0, Ubuntu x86_64 host with KVM; **untested**, follow `docs/SPIKES.md` first):
+QNX full gauntlet workflow (requires SDP 8.0 and a configured guest; **not yet verified end to end**):
 
 ```
 source ~/qnx800/qnxsdp-env.sh
@@ -97,7 +95,8 @@ affinity and fixed priorities for the safety loop, `SCHED_SPORADIC` for the AI b
 
 ## Limits, stated plainly
 
-* Timings on QEMU/KVM or on the Linux reference are valid for A/B comparison, not as absolute microseconds.
+* This QNX run used QEMU software emulation, with many deadline misses. Its timing results do not establish a real-time bound.
+* The QNX quickstart image had no security policy loaded; this run used `BULKHEAD_NO_SECPOL=1`. No secpol denial claim is made.
 * The stock QNX image is deliberately open (root shell, sshd); this is a lab rig, not a hardened system.
 * This is an architecture demonstration. It is not hardware-validated and makes no ISO 26262 or other certification claim.
 * The AI postmortems are checked for grounding (cited events exist and support every number and name); the checker
@@ -110,6 +109,6 @@ affinity and fixed priorities for the safety loop, `SCHED_SPORADIC` for the AI b
 ```
 guest/       common/ platform/ simhw/ brakectl/ aiperc/ infotainment/ supervisor/ chaos/ telemetry/ monolith/ tests/
 host/        bulkhead-gauntlet/ incident-commander/ bulkhead-report/ bulkhead-dashboard/ training/
-secpol/      image/      scripts/ (build, image, spikes)      evidence/ (QNX only, empty until real runs)
+secpol/      image/      scripts/ (build, image, spikes)      evidence/ (QNX guest logs)
 reference-linux/ (labelled NOT QNX)     docs/ (PROTOCOL ARCHITECTURE SPIKES QNX_EVIDENCE FAULTS RIG DECISIONS CODELAB)
 ```
