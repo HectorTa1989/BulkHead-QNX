@@ -1,0 +1,6 @@
+00:00  This is Bulkhead's live dashboard connected to QNX Neutrino eight in QEMU. The green banner identifies the running QNX target.
+00:12  First, I choose the monolith and inject F zero five: an AI process segmentation fault during the approach.
+00:22  The one-process design loses control and the vehicle collides with the obstacle.
+00:29  Now I switch to Bulkhead and repeat the same fault with the same seed.
+00:38  The AI process fails, but the separate brake controller keeps running. The vehicle stops before the obstacle.
+00:47  This QEMU run uses software emulation and has no security policy loaded, so timing and policy denials are not claimed here.
